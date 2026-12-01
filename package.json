@@ -4,6 +4,7 @@
   "private": true,
   "description": "Translation status screen of the GDS Content Translation WordPress plugin",
   "license": "MIT",
+  "packageManager": "pnpm@11.24.0",
   "scripts": {
     "build": "wp-scripts build",
     "start": "wp-scripts start",

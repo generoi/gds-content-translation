@@ -31,21 +31,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: 'pnpm'
+          cache-dependency-path: '**/pnpm-lock.yaml'
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: npm run lint:js
+        run: pnpm run lint:js
 
       - name: Types
-        run: npm run lint:types
+        run: pnpm run lint:types
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       # The committed build/ is what sites run: it must match the sources.
       - name: Build is committed
