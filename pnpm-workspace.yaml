@@ -1,0 +1,26 @@
+# wp-scripts resolves deep paths assuming a flat tree, which pnpm's default
+# symlinked layout does not provide. Hoisted still installs from the shared
+# store, so the disk saving is unaffected.
+nodeLinker: hoisted
+
+# Wait a week before installing a newly published version. pnpm's setting is
+# in MINUTES: 7 days = 10080 minutes.
+minimumReleaseAge: 10080
+
+# Keep every dependency edge where package-lock.json had it. `pnpm import`
+# keeps npm's set of versions but links some dependents to the other copy
+# where npm had two.
+overrides:
+  "compressible>mime-db": 1.52.0
+  "yargs@18.2.0>string-width": 8.2.1
+
+# pnpm 11 runs a dependency's install script only when it is named here (npm
+# ran them all), and an unanswered one fails the install.
+# - core-js and core-js-pure only print a funding notice.
+# - @parcel/watcher and unrs-resolver ship prebuilt binaries as optional
+#   dependencies; their scripts only build or fetch one when that is missing.
+allowBuilds:
+  "@parcel/watcher": false
+  core-js: false
+  core-js-pure: false
+  unrs-resolver: false

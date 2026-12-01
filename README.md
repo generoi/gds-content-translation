@@ -411,14 +411,14 @@ composer lint:fix
 The status list is a React app (TypeScript, `resources/`) built with [`@wordpress/scripts`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/) into `build/`. WordPress' own React and `wp-*` packages are used from WordPress (externalised by the dependency extraction plugin, listed in `build/index.asset.php`); `@wordpress/dataviews`, which WordPress does not ship, is bundled. The same bundle renders the AI review page's table of remarks; the rest of that page and the settings stay server-rendered PHP, with `assets/admin.js` and `assets/admin.css`.
 
 ```bash
-npm ci
-npm run start       # watch while developing
-npm run lint:js     # ESLint
-npm run lint:types  # tsc
-npm run build       # production build into build/
+pnpm install
+pnpm run start       # watch while developing
+pnpm run lint:js     # ESLint
+pnpm run lint:types  # tsc
+pnpm run build       # production build into build/
 ```
 
-**`build/` is committed.** Sites install the plugin from GitHub or Packagist without a build step, so the built files have to be in the repository: run `npm run build` and commit `build/` with every change to `resources/`. CI rebuilds and fails when `build/` does not match the sources. The sources and Node configuration are `export-ignore`d (`.gitattributes`), so they stay out of the package Composer installs.
+**`build/` is committed.** Sites install the plugin from GitHub or Packagist without a build step, so the built files have to be in the repository: run `pnpm run build` and commit `build/` with every change to `resources/`. CI rebuilds and fails when `build/` does not match the sources. The sources and Node configuration are `export-ignore`d (`.gitattributes`), so they stay out of the package Composer installs.
 
 ## Testing
 
