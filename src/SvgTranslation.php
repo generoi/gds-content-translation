@@ -34,7 +34,7 @@ final class SvgTranslation
 
     public static function isAvailable(): bool
     {
-        return DeeplApi::isAvailable();
+        return DeeplApi::canTranslateTexts();
     }
 
     /** Whether AI translations get translated copies of their SVGs at once. */

@@ -56,8 +56,9 @@ class MachineTranslation
     }
 
     /**
-     * Whether AI translation can run: Polylang Pro's machine translation
-     * module is enabled and has a service configured.
+     * Whether AI translation can run: Claude is the engine chosen, or
+     * Polylang Pro's machine translation module is enabled and has a
+     * service configured.
      *
      * Any surprise from Polylang Pro (a renamed class, a changed signature)
      * means "not available", never a fatal on the status screen.
@@ -69,6 +70,11 @@ class MachineTranslation
         }
 
         try {
+            // Claude needs only Polylang Pro's pipeline, and the API key.
+            if (ClaudeTranslation::isActive()) {
+                return self::$available = self::isCopyAvailable();
+            }
+
             if (! self::isCopyAvailable() || ! class_exists(Factory::class) || ! interface_exists(Service_Interface::class)) {
                 return self::$available = false;
             }
@@ -254,7 +260,7 @@ class MachineTranslation
             $client = $mode === self::modeCopy ? new SourceCopyClient : $creator->getServiceClient();
 
             // A glossary change not yet sent to DeepL goes before this translation.
-            if ($mode !== self::modeCopy) {
+            if ($mode !== self::modeCopy && ! ClaudeTranslation::isActive()) {
                 DeeplGlossary::syncIfPending();
             }
 
@@ -298,6 +304,10 @@ class MachineTranslation
 
     private function getServiceClient(): Client_Interface
     {
+        if (ClaudeTranslation::isActive()) {
+            return new ClaudeClient;
+        }
+
         $factory = new Factory(PLL()->model);
         $service = $factory->get_active_service();
 
@@ -428,7 +438,7 @@ class MachineTranslation
             SvgTranslation::translateAll($translationId);
         }
 
-        if (FormTranslation::isAvailable() && DeeplApi::isAvailable()) {
+        if (FormTranslation::isAvailable() && DeeplApi::canTranslateTexts()) {
             FormTranslation::translateFormsOf($translationId);
         }
 

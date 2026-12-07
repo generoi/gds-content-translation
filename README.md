@@ -141,6 +141,17 @@ add_filter('gds_content_translation_audit_enabled', '__return_false');
 add_filter('gds_content_translation_audit_model', fn () => 'claude-opus-5-5');
 ```
 
+### Claude as the translation engine
+
+Content translation settings → *AI translation* → **Translation engine** chooses between DeepL (Polylang Pro's machine translation settings) and **Claude**, which uses the AI review's API key (`ANTHROPIC_API_KEY`). The model is *Claude Sonnet 5.5* (default, fast) or *Claude Opus 5.5* (more careful, about twice the cost); `gds_content_translation_claude_translation_model` filters it and `gds_content_translation_engine` the engine.
+
+With Claude chosen, the status screen's AI translation and the bulk queue translate through Polylang Pro's pipeline as with DeepL (a Claude client in place of the DeepL one), and so do the plugin's own text translations: strings, forms, image texts and SVG labels. Documents still go to DeepL, and Polylang Pro's own translate button in the editor keeps using DeepL.
+
+- Texts go in batches (up to 40 texts or 12,000 characters a call) as JSON with an id each, and come back as JSON (structured output); a text sent twice goes once, a text with no letters not at all.
+- Scripts and styles, and Polylang's nested-block stand-ins, are sent as placeholders and put back, like for DeepL; soft hyphens are taken out; the white space around a text is kept.
+- The glossary's approved terms whose source term is in the batch (whole words, any case) go with it as a table of required translations; the instructions for the AI review are sent as the site's instructions.
+- A busy (429) or failing (5xx) API is asked again, waiting longer each time or as long as it asks; a text missing from an answer, or that lost a placeholder, is asked again on its own; an answer cut short is asked again in halves.
+
 ### Soft hyphens in long words
 
 Finnish and Swedish compounds (*pilariperustukset*, *terrassbrädorna*) overflow headings and buttons on narrow screens. When an AI translation is created, the long words (12 letters or more, `gds_content_translation_hyphenation_min_length`) of its headings (`h1`–`h6`) and button links get a few soft hyphens where the language may break them (*Plint·grunder*, *Kontakt·formulär*), by TeX's hyphenation patterns ([vanderlee/syllable](https://github.com/vanderlee/phpSyllable)): about one every eight letters, never leaving fewer than four letters on a side.
@@ -445,6 +456,10 @@ wp-env run, so a `composer update` on a newer PHP cannot pick dev packages they
 cannot install. It does not change the plugin's own PHP requirement.
 
 ## Changelog
+
+### 1.8.0
+
+- Claude as a translation engine, chosen in the settings next to DeepL.
 
 ### 1.6.3
 

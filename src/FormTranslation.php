@@ -588,7 +588,7 @@ final class FormTranslation
             'form' => ['id' => $formId, 'title' => (string) $form['title'], 'editUrl' => admin_url('admin.php?page=gf_edit_forms&id='.$formId)],
             'language' => StatusList::languageName($language),
             'rows' => $rows,
-            'canTranslate' => DeeplApi::isAvailable(),
+            'canTranslate' => DeeplApi::canTranslateTexts(),
             'canReview' => TranslationAudit::isEnabled(),
         ];
     }

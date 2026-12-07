@@ -84,6 +84,7 @@ class Settings
         $visibleSlugs = array_values(array_intersect($visibleSlugs, $allSlugs));
         update_option(self::optionKey, array_values(array_diff($allSlugs, $visibleSlugs)));
 
+        ClaudeTranslation::save(Request::key($_POST, 'gds_ct_engine'), Request::key($_POST, 'gds_ct_engine_model'));
         update_option(MachineTranslation::publishOption, isset($_POST['gds_ct_publish']));
         // '1' or '0': false on an option not saved yet would not be saved, and
         // these are on by default.
@@ -230,6 +231,35 @@ class Settings
                 <h2><?php echo esc_html__('AI translation', 'gds-content-translation'); ?></h2>
                 <table class="form-table" role="presentation">
                     <tbody>
+                        <?php $engine = ClaudeTranslation::settings(); ?>
+                        <tr>
+                            <th scope="row"><?php echo esc_html__('Translation engine', 'gds-content-translation'); ?></th>
+                            <td>
+                                <fieldset>
+                                    <legend class="screen-reader-text"><?php echo esc_html__('Translation engine', 'gds-content-translation'); ?></legend>
+                                    <label style="display: block; margin-bottom: 0.5rem;">
+                                        <input type="radio" name="gds_ct_engine" value="<?php echo esc_attr(ClaudeTranslation::engineDeepl); ?>" <?php checked($engine['engine'], ClaudeTranslation::engineDeepl); ?>>
+                                        <?php echo esc_html__('DeepL, as set up in Polylang’s machine translation settings', 'gds-content-translation'); ?>
+                                    </label>
+                                    <label style="display: block;">
+                                        <input type="radio" name="gds_ct_engine" value="<?php echo esc_attr(ClaudeTranslation::engineClaude); ?>" <?php checked($engine['engine'], ClaudeTranslation::engineClaude); ?> <?php disabled($keySource === '' && $engine['engine'] !== ClaudeTranslation::engineClaude); ?>>
+                                        <?php echo esc_html__('Claude, with the AI review’s API key', 'gds-content-translation'); ?>
+                                    </label>
+                                </fieldset>
+                                <p>
+                                    <label for="gds-ct-engine-model"><?php echo esc_html__('Claude model', 'gds-content-translation'); ?></label>
+                                    <select id="gds-ct-engine-model" name="gds_ct_engine_model">
+                                        <?php foreach (ClaudeTranslation::models() as $model => $label) { ?>
+                                            <option value="<?php echo esc_attr($model); ?>" <?php selected($engine['model'], $model); ?>><?php echo esc_html($label); ?></option>
+                                        <?php } ?>
+                                    </select>
+                                </p>
+                                <p class="description"><?php echo esc_html__('Claude translates pages, strings, forms, image texts and SVG labels with the glossary terms each text contains and the instructions for the AI review. Sonnet is fast and suits most sites; Opus is more careful and costs about twice as much. Documents are always translated with DeepL, and Polylang’s own translate button in the editor keeps using DeepL.', 'gds-content-translation'); ?></p>
+                                <?php if ($engine['engine'] === ClaudeTranslation::engineClaude && $keySource === '') { ?>
+                                    <div class="notice notice-warning inline"><p><?php echo esc_html__('Claude is chosen but no Claude API key was found: DeepL is used until one is set.', 'gds-content-translation'); ?></p></div>
+                                <?php } ?>
+                            </td>
+                        </tr>
                         <tr>
                             <th scope="row"><?php echo esc_html__('Publishing', 'gds-content-translation'); ?></th>
                             <td>
