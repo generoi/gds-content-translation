@@ -545,7 +545,7 @@ class Admin
                 'polylangUrl' => admin_url('admin.php?page=mlang_strings'),
                 // Polylang does not translate media: an alt text per language.
                 'alts' => ImageAlt::isActive(),
-                'translate' => DeeplApi::isAvailable(),
+                'translate' => DeeplApi::canTranslateTexts(),
             ],
         ];
     }

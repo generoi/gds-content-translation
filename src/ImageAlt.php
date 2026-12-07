@@ -200,7 +200,7 @@ final class ImageAlt
             'total' => (int) $query->found_posts,
             'totalPages' => (int) $query->max_num_pages,
             'missing' => self::missingCounts(),
-            'canTranslate' => DeeplApi::isAvailable(),
+            'canTranslate' => DeeplApi::canTranslateTexts(),
         ];
     }
 

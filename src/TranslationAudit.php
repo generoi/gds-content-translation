@@ -1483,13 +1483,29 @@ final class TranslationAudit
     }
 
     /**
-     * One Messages API call, retried once when the API is busy.
+     * One Messages API call with the review's key, for other features that
+     * call Claude (the Claude translation engine): retried while the API is
+     * busy or overloaded, up to `$attempts` tries in all.
      *
      * @param  array<string, mixed>  $body
      * @param  list<string>  $betas
      * @return array<string, mixed>|WP_Error The decoded message.
      */
-    private function request(array $body, array $betas): array|WP_Error
+    public function message(array $body, array $betas = [], int $attempts = 4): array|WP_Error
+    {
+        return $this->request($body, $betas, $attempts);
+    }
+
+    /**
+     * One Messages API call, retried when the API is busy (429) or has
+     * trouble of its own (5xx), waiting longer each time or as long as it
+     * asks (retry-after).
+     *
+     * @param  array<string, mixed>  $body
+     * @param  list<string>  $betas
+     * @return array<string, mixed>|WP_Error The decoded message.
+     */
+    private function request(array $body, array $betas, int $attempts = 2): array|WP_Error
     {
         $headers = [
             'content-type' => 'application/json',
@@ -1519,8 +1535,9 @@ final class TranslationAudit
                 return $decoded;
             }
 
-            if ($attempt < 2 && ($code === 429 || $code >= 500)) {
-                sleep(2);
+            if ($attempt < $attempts && ($code === 429 || $code >= 500)) {
+                $retryAfter = (int) wp_remote_retrieve_header($response, 'retry-after');
+                sleep(min(60, $retryAfter > 0 ? $retryAfter : 2 ** $attempt));
 
                 continue;
             }

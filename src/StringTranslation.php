@@ -330,7 +330,7 @@ final class StringTranslation
             'slugs' => $slugs,
             'slugsAvailable' => self::slugsModel() !== null,
             'missing' => self::missingCounts(),
-            'canTranslate' => DeeplApi::isAvailable(),
+            'canTranslate' => DeeplApi::canTranslateTexts(),
             'canReview' => TranslationAudit::isEnabled(),
         ];
     }

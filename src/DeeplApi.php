@@ -32,6 +32,15 @@ final class DeeplApi
     }
 
     /**
+     * Whether texts can be translated: with DeepL, or with Claude when it
+     * is the engine chosen ({@see translate()}). Documents need DeepL.
+     */
+    public static function canTranslateTexts(): bool
+    {
+        return ClaudeTranslation::isActive() || self::isAvailable();
+    }
+
+    /**
      * Whether asking again later can work: no connection, too many
      * requests, or DeepL's own trouble.
      */
@@ -91,6 +100,11 @@ final class DeeplApi
     {
         if ($texts === []) {
             return [];
+        }
+
+        // Claude reads HTML and plain text alike, and keeps its placeholders.
+        if (ClaudeTranslation::isActive()) {
+            return ClaudeTranslation::translate(array_values($texts), $source, $target);
         }
 
         $texts = array_values($texts);
