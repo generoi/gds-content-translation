@@ -6,6 +6,7 @@ Plugin URI:   https://genero.fi
 Description:  Polylang translation workflow: block attribute rules, internal link remapping, translation status admin, and machine translation helpers.
 Version:      1.7.1
 Requires at least: 6.2
+Tested up to: 7.2
 Requires PHP: 8.0
 Author:       Genero
 Author URI:   https://genero.fi/
