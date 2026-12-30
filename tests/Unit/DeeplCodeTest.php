@@ -61,11 +61,16 @@ class DeeplCodeTest extends WP_UnitTestCase
         // As an editor allowed to write code saves it.
         kses_remove_filters();
         $source = self::factory()->post->create(['post_content' => '<!-- wp:html --><p>Trusted by</p>'.$style.$script.'<!-- /wp:html -->']);
-        // What wp_kses_post() leaves of each, around the translated text.
-        $translation = self::factory()->post->create(['post_content' => '<!-- wp:html --><p>Används av</p>'.wp_kses_post($style).wp_kses_post($script).'<!-- /wp:html -->']);
+        // As Polylang Pro saves it: with kses, whoever the user is.
+        apply_filters('pll_allow_import_unfiltered_html', false, wp_get_current_user(), get_post($source));
+        kses_init_filters();
+        $translation = self::factory()->post->create(['post_content' => wp_slash('<!-- wp:html --><p>Används av</p>'.$style.$script.'<!-- /wp:html -->')]);
+        kses_remove_filters();
+        $this->assertStringNotContainsString('<script>', get_post($translation)->post_content);
 
         $this->assertSame(2, DeeplCode::restoreInTranslation($source, $translation));
         $this->assertSame('<!-- wp:html --><p>Används av</p>'.$style.$script.'<!-- /wp:html -->', get_post($translation)->post_content);
         $this->assertSame(0, DeeplCode::restoreInTranslation($source, $translation));
+        $this->assertFalse(has_filter('wp_kses_force_legacy_parser', '__return_true'));
     }
 }

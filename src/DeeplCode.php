@@ -34,6 +34,20 @@ final class DeeplCode
         // Before the soft hyphens are taken out (9) and the glossary is added (10).
         add_filter('http_request_args', [self::class, 'protectRequest'], 8, 2);
         add_filter('http_response', [self::class, 'restoreResponse'], 5, 3);
+        // Runs right before Polylang Pro saves a translation.
+        add_filter('pll_allow_import_unfiltered_html', [self::class, 'leaveCodeAsText']);
+    }
+
+    /**
+     * WordPress 7.2's wp_kses_post() removes a script or style with the code
+     * in it, and restoreInTranslation() needs that code to find its place:
+     * use the parser from before, which leaves the code as text.
+     */
+    public static function leaveCodeAsText(mixed $allowed = null): mixed
+    {
+        add_filter('wp_kses_force_legacy_parser', '__return_true', 20);
+
+        return $allowed;
     }
 
     /**
@@ -196,6 +210,7 @@ final class DeeplCode
         $content = $translation->post_content;
         $restored = 0;
 
+        self::leaveCodeAsText();
         preg_match_all(self::codePattern, $source->post_content, $matches);
 
         foreach ($matches[0] as $code) {
@@ -220,6 +235,8 @@ final class DeeplCode
                 }
             }
         }
+
+        remove_filter('wp_kses_force_legacy_parser', '__return_true', 20);
 
         if ($restored > 0) {
             $wpdb->update($wpdb->posts, ['post_content' => $content], ['ID' => $translationId]);
